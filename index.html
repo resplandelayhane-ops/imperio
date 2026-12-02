@@ -8001,3 +8001,27 @@ __require('main');
 </script>
 </body>
 </html>
+
+ <script>
+(function () {
+  var fetchOriginal = window.fetch;
+  var STATUS = [500, 502, 503, 504, 529];
+  var ALVOS = ['generativelanguage.googleapis.com', 'api.anthropic.com'];
+  function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  window.fetch = async function (url, opts) {
+    var u = String(url);
+    var alvo = ALVOS.some(function (a) { return u.indexOf(a) !== -1; });
+    if (!alvo) return fetchOriginal.apply(this, arguments);
+    var tentativas = 8;
+    for (var i = 0; i < tentativas; i++) {
+      try {
+        var res = await fetchOriginal.apply(this, arguments);
+        if (!STATUS.includes(res.status) || i === tentativas - 1) return res;
+      } catch (err) {
+        if (i === tentativas - 1) throw err;
+      }
+      await esperar(5000 * Math.pow(2, i) + Math.random() * 1000);
+    }
+  };
+})();
+</script>
