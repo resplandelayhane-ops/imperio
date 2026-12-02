@@ -8025,3 +8025,26 @@ __require('main');
   };
 })();
 </script>
+ <script>
+(function () {
+  var anterior = window.fetch;
+  var AJUSTES = [
+    { category: "HARM_CATEGORY_HARASSMENT", threshold: "OFF" },
+    { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "OFF" },
+    { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "OFF" }
+  ];
+  window.fetch = function (url, opts) {
+    if (String(url).indexOf("generativelanguage.googleapis.com") !== -1 &&
+        opts && typeof opts.body === "string") {
+      try {
+        var corpo = JSON.parse(opts.body);
+        if (!corpo.safetySettings) {
+          corpo.safetySettings = AJUSTES;
+          opts = Object.assign({}, opts, { body: JSON.stringify(corpo) });
+        }
+      } catch (e) {}
+    }
+    return anterior.call(this, url, opts);
+  };
+})();
+</script>
